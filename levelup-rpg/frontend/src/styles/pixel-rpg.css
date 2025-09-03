@@ -1,0 +1,376 @@
+/* Import Pixel Font */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  /* Retro Color Palette */
+  --pixel-black: #0f0f0f;
+  --pixel-dark-gray: #2a2a2a;
+  --pixel-gray: #4a4a4a;
+  --pixel-light-gray: #8a8a8a;
+  --pixel-white: #f0f0f0;
+  
+  --pixel-red: #ff004d;
+  --pixel-orange: #ffa300;
+  --pixel-yellow: #ffec27;
+  --pixel-green: #00e436;
+  --pixel-cyan: #29adff;
+  --pixel-blue: #1d2b53;
+  --pixel-purple: #7e2553;
+  --pixel-pink: #ff77a8;
+  
+  --pixel-brown: #ab5236;
+  --pixel-tan: #ffccaa;
+}
+
+/* Pixel Perfect Rendering */
+* {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Base Pixel Font */
+.pixel-font {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Pixel Window/Panel */
+.pixel-window {
+  background: var(--pixel-dark-gray);
+  border: 4px solid var(--pixel-black);
+  box-shadow: 
+    inset -4px -4px 0 var(--pixel-gray),
+    inset 4px 4px 0 var(--pixel-light-gray);
+  position: relative;
+  padding: 16px;
+}
+
+.pixel-window-title {
+  background: linear-gradient(90deg, var(--pixel-blue) 0%, var(--pixel-purple) 100%);
+  border: 2px solid var(--pixel-black);
+  padding: 4px 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--pixel-white);
+  margin: -16px -16px 16px -16px;
+}
+
+/* Pixel Button */
+.pixel-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 8px 16px;
+  background: var(--pixel-green);
+  color: var(--pixel-black);
+  border: none;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 
+    inset -2px -2px 0 rgba(0,0,0,0.4),
+    inset 2px 2px 0 rgba(255,255,255,0.4);
+  transition: transform 0.1s;
+}
+
+.pixel-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    inset -2px -2px 0 rgba(0,0,0,0.4),
+    inset 2px 2px 0 rgba(255,255,255,0.4),
+    0 4px 0 var(--pixel-black);
+}
+
+.pixel-btn:active {
+  transform: translateY(2px);
+  box-shadow: 
+    inset -2px -2px 0 rgba(0,0,0,0.6),
+    inset 2px 2px 0 rgba(255,255,255,0.2);
+}
+
+.pixel-btn-primary {
+  background: var(--pixel-green);
+}
+
+.pixel-btn-danger {
+  background: var(--pixel-red);
+  color: var(--pixel-white);
+}
+
+.pixel-btn-warning {
+  background: var(--pixel-yellow);
+}
+
+/* Pixel Health/Mana Bars */
+.pixel-bar {
+  height: 16px;
+  background: var(--pixel-black);
+  border: 2px solid var(--pixel-black);
+  position: relative;
+  box-shadow: inset 0 0 0 2px var(--pixel-dark-gray);
+}
+
+.pixel-bar-fill {
+  height: 100%;
+  transition: width 0.3s;
+  position: relative;
+  background-size: 8px 8px;
+}
+
+.pixel-bar-hp .pixel-bar-fill {
+  background: linear-gradient(180deg, #ff6b6b 0%, #c92a2a 50%, #a61e1e 100%);
+}
+
+.pixel-bar-mp .pixel-bar-fill {
+  background: linear-gradient(180deg, #339af0 0%, #1971c2 50%, #1864ab 100%);
+}
+
+.pixel-bar-xp .pixel-bar-fill {
+  background: linear-gradient(180deg, #ffd43b 0%, #fab005 50%, #f59f00 100%);
+}
+
+.pixel-bar-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: var(--pixel-white);
+  text-shadow: 1px 1px 0 var(--pixel-black);
+  z-index: 1;
+}
+
+/* Pixel Avatar Container */
+.pixel-avatar {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  position: relative;
+  background: var(--pixel-dark-gray);
+  border: 2px solid var(--pixel-black);
+}
+
+.pixel-avatar-large {
+  width: 128px;
+  height: 128px;
+}
+
+.pixel-avatar canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Pixel Item Slots */
+.pixel-inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 48px);
+  gap: 4px;
+  padding: 8px;
+  background: var(--pixel-dark-gray);
+  border: 2px solid var(--pixel-black);
+}
+
+.pixel-item-slot {
+  width: 48px;
+  height: 48px;
+  background: var(--pixel-gray);
+  border: 2px solid var(--pixel-black);
+  position: relative;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.pixel-item-slot:hover {
+  background: var(--pixel-light-gray);
+  box-shadow: 0 0 0 2px var(--pixel-yellow);
+}
+
+.pixel-item-slot.rare {
+  box-shadow: inset 0 0 0 2px var(--pixel-blue);
+}
+
+.pixel-item-slot.epic {
+  box-shadow: inset 0 0 0 2px var(--pixel-purple);
+}
+
+.pixel-item-slot.legendary {
+  box-shadow: inset 0 0 0 2px var(--pixel-orange);
+  animation: legendary-glow 2s infinite;
+}
+
+@keyframes legendary-glow {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--pixel-orange); }
+  50% { box-shadow: inset 0 0 0 2px var(--pixel-yellow), 0 0 8px var(--pixel-orange); }
+}
+
+.pixel-item-count {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: var(--pixel-white);
+  text-shadow: 1px 1px 0 var(--pixel-black);
+}
+
+/* Pixel Dialog Box */
+.pixel-dialog {
+  background: var(--pixel-dark-gray);
+  border: 4px solid var(--pixel-black);
+  padding: 16px;
+  position: relative;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--pixel-white);
+  line-height: 1.8;
+}
+
+.pixel-dialog::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 24px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 8px solid var(--pixel-black);
+}
+
+/* Pixel Tooltip */
+.pixel-tooltip {
+  background: var(--pixel-black);
+  border: 2px solid var(--pixel-white);
+  padding: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: var(--pixel-white);
+  position: absolute;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Pixel Stats Display */
+.pixel-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--pixel-white);
+}
+
+.pixel-stat-icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+.pixel-stat-value {
+  color: var(--pixel-yellow);
+}
+
+/* Pixel Level Badge */
+.pixel-level {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--pixel-purple);
+  border: 2px solid var(--pixel-black);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--pixel-white);
+  box-shadow: 
+    inset -2px -2px 0 rgba(0,0,0,0.4),
+    inset 2px 2px 0 rgba(255,255,255,0.2);
+}
+
+/* Pixel Currency Display */
+.pixel-currency {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--pixel-dark-gray);
+  border: 2px solid var(--pixel-black);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+}
+
+.pixel-coin {
+  color: var(--pixel-yellow);
+}
+
+.pixel-gem {
+  color: var(--pixel-cyan);
+}
+
+/* Pixel Menu */
+.pixel-menu {
+  background: var(--pixel-dark-gray);
+  border: 2px solid var(--pixel-black);
+  padding: 0;
+  list-style: none;
+}
+
+.pixel-menu-item {
+  padding: 8px 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--pixel-white);
+  cursor: pointer;
+  border-bottom: 1px solid var(--pixel-gray);
+  position: relative;
+}
+
+.pixel-menu-item:hover {
+  background: var(--pixel-gray);
+  padding-left: 24px;
+}
+
+.pixel-menu-item:hover::before {
+  content: '▶';
+  position: absolute;
+  left: 8px;
+  color: var(--pixel-yellow);
+}
+
+.pixel-menu-item.active {
+  background: var(--pixel-purple);
+  color: var(--pixel-white);
+}
+
+/* Pixel Animations */
+@keyframes pixel-blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+@keyframes pixel-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pixel-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+.pixel-blink {
+  animation: pixel-blink 1s step-end infinite;
+}
+
+.pixel-bounce {
+  animation: pixel-bounce 0.5s ease-in-out infinite;
+}
+
+.pixel-shake {
+  animation: pixel-shake 0.2s ease-in-out infinite;
+}

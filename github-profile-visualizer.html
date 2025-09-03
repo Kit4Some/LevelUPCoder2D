@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Visualizer - 2D Dot Avatar & Contribution Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #avatarCanvas {
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: crosshair;
+            image-rendering: pixelated;
+            background: white;
+        }
+        
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-btn.active {
+            border: 3px solid #333;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        
+        .tools {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .contribution-map {
+            overflow-x: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .contribution-grid {
+            display: grid;
+            grid-template-columns: repeat(53, 12px);
+            grid-template-rows: repeat(7, 12px);
+            gap: 2px;
+        }
+        
+        .contribution-cell {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            transition: transform 0.2s;
+        }
+        
+        .contribution-cell:hover {
+            transform: scale(1.3);
+        }
+        
+        .level-0 { background: #ebedf0; }
+        .level-1 { background: #c6e48b; }
+        .level-2 { background: #7bc96f; }
+        .level-3 { background: #239a3b; }
+        .level-4 { background: #196127; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .export-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .export-btn {
+            background: white;
+            color: #333;
+            padding: 15px 30px;
+            font-size: 16px;
+        }
+        
+        #markdownOutput {
+            background: #2d2d2d;
+            color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            display: none;
+            position: relative;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .preview-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .month-labels {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 5px;
+            padding-left: 30px;
+        }
+        
+        .month-label {
+            font-size: 10px;
+            color: #666;
+            width: 48px;
+        }
+        
+        .weekday-labels {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-right: 5px;
+            justify-content: space-around;
+        }
+        
+        .weekday-label {
+            font-size: 10px;
+            color: #666;
+            height: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .contribution-wrapper {
+            display: flex;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .legend-item {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 GitHub Profile Visualizer</h1>
+        <p class="subtitle">2D 도트 아바타와 기여도 맵으로 나만의 GitHub 프로필을 만들어보세요!</p>
+        
+        <div class="main-grid">
+            <div class="section avatar-section">
+                <h2 class="section-title">
+                    <span>👾</span>
+                    <span>Pixel Avatar Creator</span>
+                </h2>
+                <canvas id="avatarCanvas" width="320" height="320"></canvas>
+                
+                <div class="color-palette">
+                    <div class="color-btn active" style="background: #000000" data-color="#000000"></div>
+                    <div class="color-btn" style="background: #FF0000" data-color="#FF0000"></div>
+                    <div class="color-btn" style="background: #00FF00" data-color="#00FF00"></div>
+                    <div class="color-btn" style="background: #0000FF" data-color="#0000FF"></div>
+                    <div class="color-btn" style="background: #FFFF00" data-color="#FFFF00"></div>
+                    <div class="color-btn" style="background: #FF00FF" data-color="#FF00FF"></div>
+                    <div class="color-btn" style="background: #00FFFF" data-color="#00FFFF"></div>
+                    <div class="color-btn" style="background: #FFFFFF" data-color="#FFFFFF"></div>
+                    <div class="color-btn" style="background: #808080" data-color="#808080"></div>
+                    <div class="color-btn" style="background: #FFA500" data-color="#FFA500"></div>
+                </div>
+                
+                <div class="tools">
+                    <button onclick="clearCanvas()">Clear</button>
+                    <button onclick="fillCanvas()">Fill</button>
+                    <button onclick="toggleEraser()">Eraser</button>
+                    <button onclick="saveAvatar()">Save Avatar</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📊</span>
+                    <span>Contribution Activity Map</span>
+                </h2>
+                
+                <div class="month-labels">
+                    <div class="month-label">Jan</div>
+                    <div class="month-label">Feb</div>
+                    <div class="month-label">Mar</div>
+                    <div class="month-label">Apr</div>
+                    <div class="month-label">May</div>
+                    <div class="month-label">Jun</div>
+                    <div class="month-label">Jul</div>
+                    <div class="month-label">Aug</div>
+                    <div class="month-label">Sep</div>
+                    <div class="month-label">Oct</div>
+                    <div class="month-label">Nov</div>
+                    <div class="month-label">Dec</div>
+                </div>
+                
+                <div class="contribution-wrapper">
+                    <div class="weekday-labels">
+                        <div class="weekday-label">Mon</div>
+                        <div class="weekday-label">Wed</div>
+                        <div class="weekday-label">Fri</div>
+                    </div>
+                    <div class="contribution-map">
+                        <div class="contribution-grid" id="contributionGrid"></div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <span>Less</span>
+                    <div class="legend-item level-0"></div>
+                    <div class="legend-item level-1"></div>
+                    <div class="legend-item level-2"></div>
+                    <div class="legend-item level-3"></div>
+                    <div class="legend-item level-4"></div>
+                    <span>More</span>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalContributions">1,337</div>
+                        <div class="stat-label">Total Contributions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="currentStreak">42</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="longestStreak">128</div>
+                        <div class="stat-label">Longest Streak</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgPerDay">3.6</div>
+                        <div class="stat-label">Daily Average</div>
+                    </div>
+                </div>
+                
+                <div class="tools" style="margin-top: 20px;">
+                    <button onclick="generateRandomData()">Generate Random Data</button>
+                    <button onclick="generateRealisticData()">Generate Realistic Data</button>
+                    <button onclick="clearContributions()">Clear Map</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="export-section">
+            <h2 class="section-title" style="color: white; justify-content: center;">
+                <span>📤</span>
+                <span>Export to GitHub README</span>
+            </h2>
+            <p>아래 버튼을 클릭하여 GitHub README에 사용할 수 있는 코드를 생성하세요!</p>
+            
+            <div class="export-buttons">
+                <button class="export-btn" onclick="exportAsMarkdown()">Generate Markdown</button>
+                <button class="export-btn" onclick="exportAsSVG()">Export as SVG</button>
+                <button class="export-btn" onclick="exportAsImage()">Download as Image</button>
+            </div>
+            
+            <div id="markdownOutput">
+                <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
+                <pre id="markdownCode"></pre>
+            </div>
+            
+            <div class="preview-section" id="previewSection">
+                <h3>Preview</h3>
+                <div id="previewContent"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('avatarCanvas');
+        const ctx = canvas.getContext('2d');
+        const pixelSize = 20;
+        const gridSize = 16;
+        let currentColor = '#000000';
+        let isErasing = false;
+        let isDrawing = false;
+        let avatarData = Array(gridSize).fill().map(() => Array(gridSize).fill('#FFFFFF'));
+        
+        // Initialize canvas
+        function initCanvas() {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+        }
+        
+        function drawGrid() {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 0.5;
+            
+            for (let i = 0; i <= gridSize; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * pixelSize, 0);
+                ctx.lineTo(i * pixelSize, canvas.height);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(0, i * pixelSize);
+                ctx.lineTo(canvas.width, i * pixelSize);
+                ctx.stroke();
+            }
+        }
+        
+        function drawPixel(x, y) {
+            const gridX = Math.floor(x / pixelSize);
+            const gridY = Math.floor(y / pixelSize);
+            
+            if (gridX >= 0 && gridX < gridSize && gridY >= 0 && gridY < gridSize) {
+                const color = isErasing ? '#FFFFFF' : currentColor;
+                ctx.fillStyle = color;
+                ctx.fillRect(gridX * pixelSize, gridY * pixelSize, pixelSize, pixelSize);
+                avatarData[gridY][gridX] = color;
+                drawGrid();
+            }
+        }
+        
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            drawPixel(x, y);
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                drawPixel(x, y);
+            }
+        });
+        
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+        
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+        
+        // Color palette
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentColor = e.target.dataset.color;
+                isErasing = false;
+            });
+        });
+        
+        function clearCanvas() {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            avatarData = Array(gridSize).fill().map(() => Array(gridSize).fill('#FFFFFF'));
+            drawGrid();
+        }
+        
+        function fillCanvas() {
+            ctx.fillStyle = currentColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            avatarData = Array(gridSize).fill().map(() => Array(gridSize).fill(currentColor));
+            drawGrid();
+        }
+        
+        function toggleEraser() {
+            isErasing = !isErasing;
+            event.target.textContent = isErasing ? 'Drawing' : 'Eraser';
+        }
+        
+        function saveAvatar() {
+            localStorage.setItem('avatarData', JSON.stringify(avatarData));
+            alert('Avatar saved successfully!');
+        }
+        
+        // Contribution map
+        function generateContributionMap() {
+            const grid = document.getElementById('contributionGrid');
+            grid.innerHTML = '';
+            
+            for (let week = 0; week < 53; week++) {
+                for (let day = 0; day < 7; day++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'contribution-cell level-0';
+                    cell.dataset.week = week;
+                    cell.dataset.day = day;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+        
+        function generateRandomData() {
+            const cells = document.querySelectorAll('.contribution-cell');
+            let total = 0;
+            
+            cells.forEach(cell => {
+                const level = Math.floor(Math.random() * 5);
+                cell.className = `contribution-cell level-${level}`;
+                total += level * 3;
+            });
+            
+            updateStats(total);
+        }
+        
+        function generateRealisticData() {
+            const cells = document.querySelectorAll('.contribution-cell');
+            let total = 0;
+            let currentStreak = 0;
+            let longestStreak = 0;
+            let tempStreak = 0;
+            
+            cells.forEach((cell, index) => {
+                const weekday = index % 7;
+                let probability = weekday === 0 || weekday === 6 ? 0.3 : 0.7;
+                
+                if (Math.random() < probability) {
+                    const level = Math.floor(Math.random() * 4) + 1;
+                    cell.className = `contribution-cell level-${level}`;
+                    total += level * 3;
+                    tempStreak++;
+                    if (index > cells.length - 30) currentStreak++;
+                } else {
+                    cell.className = 'contribution-cell level-0';
+                    longestStreak = Math.max(longestStreak, tempStreak);
+                    tempStreak = 0;
+                    if (index > cells.length - 30) currentStreak = 0;
+                }
+            });
+            
+            document.getElementById('totalContributions').textContent = total;
+            document.getElementById('currentStreak').textContent = currentStreak;
+            document.getElementById('longestStreak').textContent = Math.max(longestStreak, tempStreak);
+            document.getElementById('avgPerDay').textContent = (total / 365).toFixed(1);
+        }
+        
+        function clearContributions() {
+            const cells = document.querySelectorAll('.contribution-cell');
+            cells.forEach(cell => {
+                cell.className = 'contribution-cell level-0';
+            });
+            updateStats(0);
+        }
+        
+        function updateStats(total) {
+            document.getElementById('totalContributions').textContent = total;
+            document.getElementById('avgPerDay').textContent = (total / 365).toFixed(1);
+        }
+        
+        function exportAsMarkdown() {
+            const avatarSvg = generateAvatarSVG();
+            const contributionSvg = generateContributionSVG();
+            
+            const markdown = `
+## 🎮 My GitHub Profile
+
+### 👾 Pixel Avatar
+\`\`\`svg
+${avatarSvg}
+\`\`\`
+
+### 📊 Contribution Activity
+\`\`\`svg
+${contributionSvg}
+\`\`\`
+
+### 📈 Stats
+- **Total Contributions:** ${document.getElementById('totalContributions').textContent}
+- **Current Streak:** ${document.getElementById('currentStreak').textContent} days
+- **Longest Streak:** ${document.getElementById('longestStreak').textContent} days
+- **Daily Average:** ${document.getElementById('avgPerDay').textContent}
+
+---
+*Generated with GitHub Profile Visualizer*
+            `.trim();
+            
+            document.getElementById('markdownCode').textContent = markdown;
+            document.getElementById('markdownOutput').style.display = 'block';
+        }
+        
+        function generateAvatarSVG() {
+            let svg = `<svg width="160" height="160" xmlns="http://www.w3.org/2000/svg">`;
+            
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    const color = avatarData[y][x];
+                    if (color !== '#FFFFFF') {
+                        svg += `<rect x="${x * 10}" y="${y * 10}" width="10" height="10" fill="${color}"/>`;
+                    }
+                }
+            }
+            
+            svg += `</svg>`;
+            return svg;
+        }
+        
+        function generateContributionSVG() {
+            const cells = document.querySelectorAll('.contribution-cell');
+            let svg = `<svg width="828" height="128" xmlns="http://www.w3.org/2000/svg">`;
+            
+            const colors = {
+                'level-0': '#ebedf0',
+                'level-1': '#c6e48b',
+                'level-2': '#7bc96f',
+                'level-3': '#239a3b',
+                'level-4': '#196127'
+            };
+            
+            cells.forEach((cell, index) => {
+                const week = Math.floor(index / 7);
+                const day = index % 7;
+                const level = cell.className.split(' ')[1];
+                const color = colors[level];
+                
+                svg += `<rect x="${week * 15}" y="${day * 15}" width="12" height="12" rx="2" fill="${color}"/>`;
+            });
+            
+            svg += `</svg>`;
+            return svg;
+        }
+        
+        function exportAsSVG() {
+            const fullSvg = `
+<svg width="1000" height="400" xmlns="http://www.w3.org/2000/svg">
+    <!-- Background -->
+    <rect width="1000" height="400" fill="#f6f8fa"/>
+    
+    <!-- Avatar -->
+    <g transform="translate(50, 50)">
+        ${generateAvatarSVG().replace(/<svg[^>]*>|<\/svg>/g, '')}
+    </g>
+    
+    <!-- Contribution Map -->
+    <g transform="translate(250, 50)">
+        ${generateContributionSVG().replace(/<svg[^>]*>|<\/svg>/g, '')}
+    </g>
+    
+    <!-- Stats -->
+    <text x="250" y="250" font-family="Arial" font-size="16" fill="#333">
+        Total: ${document.getElementById('totalContributions').textContent} contributions
+    </text>
+    <text x="250" y="280" font-family="Arial" font-size="16" fill="#333">
+        Current Streak: ${document.getElementById('currentStreak').textContent} days
+    </text>
+    <text x="250" y="310" font-family="Arial" font-size="16" fill="#333">
+        Longest Streak: ${document.getElementById('longestStreak').textContent} days
+    </text>
+</svg>`;
+            
+            const blob = new Blob([fullSvg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'github-profile.svg';
+            a.click();
+        }
+        
+        function exportAsImage() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 1000;
+            tempCanvas.height = 400;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // Background
+            tempCtx.fillStyle = '#f6f8fa';
+            tempCtx.fillRect(0, 0, 1000, 400);
+            
+            // Draw avatar
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    tempCtx.fillStyle = avatarData[y][x];
+                    tempCtx.fillRect(50 + x * 10, 50 + y * 10, 10, 10);
+                }
+            }
+            
+            // Draw contribution map
+            const cells = document.querySelectorAll('.contribution-cell');
+            const colors = {
+                'level-0': '#ebedf0',
+                'level-1': '#c6e48b',
+                'level-2': '#7bc96f',
+                'level-3': '#239a3b',
+                'level-4': '#196127'
+            };
+            
+            cells.forEach((cell, index) => {
+                const week = Math.floor(index / 7);
+                const day = index % 7;
+                const level = cell.className.split(' ')[1];
+                tempCtx.fillStyle = colors[level];
+                tempCtx.fillRect(250 + week * 15, 50 + day * 15, 12, 12);
+            });
+            
+            // Draw stats
+            tempCtx.fillStyle = '#333';
+            tempCtx.font = '16px Arial';
+            tempCtx.fillText(`Total: ${document.getElementById('totalContributions').textContent} contributions`, 250, 250);
+            tempCtx.fillText(`Current Streak: ${document.getElementById('currentStreak').textContent} days`, 250, 280);
+            tempCtx.fillText(`Longest Streak: ${document.getElementById('longestStreak').textContent} days`, 250, 310);
+            
+            // Download
+            tempCanvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'github-profile.png';
+                a.click();
+            });
+        }
+        
+        function copyToClipboard() {
+            const code = document.getElementById('markdownCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+        
+        // Initialize
+        initCanvas();
+        generateContributionMap();
+        generateRealisticData();
+        
+        // Load saved avatar if exists
+        const savedAvatar = localStorage.getItem('avatarData');
+        if (savedAvatar) {
+            avatarData = JSON.parse(savedAvatar);
+            for (let y = 0; y < gridSize; y++) {
+                for (let x = 0; x < gridSize; x++) {
+                    ctx.fillStyle = avatarData[y][x];
+                    ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+                }
+            }
+            drawGrid();
+        }
+    </script>
+</body>
+</html>

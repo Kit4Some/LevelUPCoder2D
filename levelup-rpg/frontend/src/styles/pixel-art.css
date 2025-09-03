@@ -1,0 +1,445 @@
+/* Pixel Art Base Styles */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  --pixel-size: 4px;
+  --game-primary: #8b5cf6;
+  --game-secondary: #3b82f6;
+  --game-success: #10b981;
+  --game-warning: #f59e0b;
+  --game-danger: #ef4444;
+  --game-gold: #fbbf24;
+  --game-dark: #1f2937;
+  --game-darker: #111827;
+}
+
+/* Pixel Perfect Rendering */
+* {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Pixel Font */
+.pixel-font {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+}
+
+/* Pixel Panel with 3D depth */
+.pixel-panel {
+  background: var(--game-dark);
+  border: 2px solid var(--game-darker);
+  box-shadow: 
+    4px 4px 0 rgba(0, 0, 0, 0.5),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+  animation: panel-float 3s ease-in-out infinite;
+}
+
+@keyframes panel-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Pixel Button with press effect */
+.pixel-button {
+  @apply pixel-font;
+  background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+  border: 2px solid #5b21b6;
+  color: white;
+  padding: 8px 16px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.1s;
+  box-shadow: 
+    0 4px 0 #5b21b6,
+    0 6px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pixel-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 0 #5b21b6,
+    0 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pixel-button:active {
+  transform: translateY(2px);
+  box-shadow: 
+    0 2px 0 #5b21b6,
+    0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Animated Pixel Borders */
+.pixel-border {
+  position: relative;
+  padding: 16px;
+  background: var(--game-dark);
+}
+
+.pixel-border::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    linear-gradient(90deg, var(--game-primary) 0%, transparent 50%, var(--game-secondary) 100%);
+  padding: 2px;
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-glow 2s linear infinite;
+}
+
+@keyframes border-glow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Pixel Progress Bar */
+.pixel-progress-bar {
+  width: 100%;
+  height: 12px;
+  background: var(--game-darker);
+  border: 2px solid #374151;
+  position: relative;
+  overflow: hidden;
+}
+
+.pixel-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, 
+    var(--game-success) 0%, 
+    var(--game-primary) 50%, 
+    var(--game-secondary) 100%);
+  background-size: 200% 100%;
+  animation: progress-shine 2s linear infinite;
+  position: relative;
+}
+
+.pixel-progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.1) 4px,
+    rgba(255, 255, 255, 0.1) 8px
+  );
+  animation: progress-stripes 1s linear infinite;
+}
+
+@keyframes progress-shine {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes progress-stripes {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(8px); }
+}
+
+/* Pixel Avatar Container */
+.pixel-avatar {
+  width: 64px;
+  height: 64px;
+  position: relative;
+  image-rendering: pixelated;
+  animation: avatar-idle 2s steps(4) infinite;
+}
+
+.pixel-avatar-mini {
+  width: 32px;
+  height: 32px;
+  position: relative;
+  image-rendering: pixelated;
+}
+
+@keyframes avatar-idle {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-1px); }
+}
+
+/* Pixel Currency Display */
+.pixel-currency {
+  @apply pixel-font;
+  background: var(--game-darker);
+  border: 2px solid var(--game-dark);
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Pixel Card with hover effect */
+.pixel-card {
+  background: var(--game-dark);
+  border: 2px solid var(--game-darker);
+  padding: 16px;
+  position: relative;
+  transition: all 0.3s;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(0deg);
+}
+
+.pixel-card:hover {
+  transform: perspective(1000px) rotateX(-5deg) translateY(-4px);
+  box-shadow: 
+    0 8px 0 var(--game-darker),
+    0 12px 20px rgba(139, 92, 246, 0.2);
+}
+
+/* Pixel Notification */
+.pixel-notification {
+  @apply pixel-font;
+  background: var(--game-dark);
+  border: 2px solid var(--game-primary);
+  padding: 12px;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  animation: notification-slide 0.3s ease-out;
+  box-shadow: 
+    4px 4px 0 rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(139, 92, 246, 0.4);
+}
+
+@keyframes notification-slide {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Pixel Dialog */
+.pixel-dialog {
+  background: var(--game-dark);
+  border: 3px solid var(--game-darker);
+  border-radius: 0;
+  position: relative;
+  padding: 20px;
+  max-width: 400px;
+  animation: dialog-appear 0.3s ease-out;
+}
+
+.pixel-dialog::before {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 20px;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid var(--game-darker);
+}
+
+@keyframes dialog-appear {
+  from {
+    transform: scale(0) rotate(-5deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* Pixel Item Grid */
+.pixel-item {
+  width: 48px;
+  height: 48px;
+  background: var(--game-darker);
+  border: 2px solid var(--game-dark);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pixel-item:hover {
+  transform: scale(1.1);
+  border-color: var(--game-primary);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  z-index: 10;
+}
+
+.pixel-item-rare {
+  border-color: var(--game-secondary);
+  animation: item-glow 2s ease-in-out infinite;
+}
+
+.pixel-item-epic {
+  border-color: var(--game-primary);
+  animation: item-pulse 1s ease-in-out infinite;
+}
+
+.pixel-item-legendary {
+  border-color: var(--game-warning);
+  animation: item-rainbow 3s linear infinite;
+}
+
+@keyframes item-glow {
+  0%, 100% { box-shadow: 0 0 5px currentColor; }
+  50% { box-shadow: 0 0 20px currentColor, 0 0 30px currentColor; }
+}
+
+@keyframes item-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes item-rainbow {
+  0% { border-color: #ef4444; }
+  16% { border-color: #f59e0b; }
+  33% { border-color: #fbbf24; }
+  50% { border-color: #10b981; }
+  66% { border-color: #3b82f6; }
+  83% { border-color: #8b5cf6; }
+  100% { border-color: #ef4444; }
+}
+
+/* Pixel Damage Numbers */
+.damage-number {
+  @apply pixel-font;
+  position: absolute;
+  color: var(--game-danger);
+  font-size: 16px;
+  font-weight: bold;
+  pointer-events: none;
+  animation: damage-float 1s ease-out forwards;
+  text-shadow: 
+    2px 2px 0 var(--game-darker),
+    -1px -1px 0 var(--game-darker),
+    1px -1px 0 var(--game-darker),
+    -1px 1px 0 var(--game-darker);
+}
+
+.heal-number {
+  color: var(--game-success);
+}
+
+.crit-number {
+  color: var(--game-warning);
+  font-size: 24px;
+  animation: damage-crit 1s ease-out forwards;
+}
+
+@keyframes damage-float {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-50px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes damage-crit {
+  0% {
+    transform: translateY(0) scale(1.5);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-30px) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-60px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Pixel Particles */
+.pixel-particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--game-primary);
+  pointer-events: none;
+  animation: particle-float 2s linear infinite;
+}
+
+@keyframes particle-float {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) translateX(20px);
+    opacity: 0;
+  }
+}
+
+/* Screen shake effect */
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-2px, -2px); }
+  20% { transform: translate(2px, -2px); }
+  30% { transform: translate(-2px, 2px); }
+  40% { transform: translate(2px, 2px); }
+  50% { transform: translate(-1px, -1px); }
+  60% { transform: translate(1px, -1px); }
+  70% { transform: translate(-1px, 1px); }
+  80% { transform: translate(1px, 1px); }
+  90% { transform: translate(0, 0); }
+}
+
+.screen-shake {
+  animation: screen-shake 0.5s;
+}
+
+/* Glitch effect */
+@keyframes glitch {
+  0%, 100% {
+    text-shadow: 
+      2px 0 var(--game-danger),
+      -2px 0 var(--game-secondary);
+  }
+  25% {
+    text-shadow: 
+      -2px 0 var(--game-danger),
+      2px 0 var(--game-secondary);
+  }
+  50% {
+    text-shadow: 
+      2px 0 var(--game-secondary),
+      -2px 0 var(--game-danger);
+  }
+  75% {
+    text-shadow: 
+      -2px 0 var(--game-secondary),
+      2px 0 var(--game-danger);
+  }
+}
+
+.glitch-text {
+  animation: glitch 0.3s infinite;
+}
